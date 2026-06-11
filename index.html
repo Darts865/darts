@@ -3,7 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#df4f3f">
   <title>ダーツの旅ルーレット</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
   <style>
     :root {
       color-scheme: light;
@@ -156,11 +160,22 @@
     }
 
     .map-holder {
+      --map-scale: 1;
+      --map-shift-x: 0%;
+      --map-shift-y: 0%;
       position: relative;
       height: 100%;
       width: auto;
       aspect-ratio: 2090 / 2600;
       max-width: 100%;
+      transform: translate(var(--map-shift-x), var(--map-shift-y)) scale(var(--map-scale));
+      transform-origin: center;
+      transition: transform 880ms cubic-bezier(0.16, 0.84, 0.2, 1);
+      will-change: transform;
+    }
+
+    .map-holder.map-focused {
+      transition-duration: 1040ms;
     }
 
     .satellite-backdrop,
@@ -574,6 +589,101 @@
       font-size: 1rem;
     }
 
+    .result-card {
+      display: grid;
+      gap: 11px;
+      padding: 15px;
+      border: 1px solid rgba(64, 104, 94, 0.16);
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(255, 249, 224, 0.76)),
+        rgba(255, 255, 255, 0.78);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    .result-card.is-empty {
+      color: var(--muted);
+    }
+
+    .result-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .region-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(180deg, var(--land-edge), #18473e);
+      font-size: 0.82rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .result-round-note {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .result-feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .feature-pill {
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid rgba(64, 104, 94, 0.13);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .feature-label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 900;
+    }
+
+    .feature-value {
+      display: block;
+      color: var(--ink);
+      font-size: 0.92rem;
+      font-weight: 900;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .mission-box,
+    .fact-box {
+      margin: 0;
+      padding: 11px 12px;
+      border-radius: 8px;
+      line-height: 1.55;
+      font-size: 0.94rem;
+    }
+
+    .mission-box {
+      color: #331d17;
+      background: linear-gradient(135deg, rgba(255, 232, 164, 0.9), rgba(241, 185, 77, 0.36));
+      font-weight: 900;
+    }
+
+    .fact-box {
+      color: var(--ink);
+      background: rgba(231, 243, 217, 0.72);
+      border: 1px solid rgba(49, 95, 85, 0.13);
+    }
+
     .play-button {
       width: 100%;
       min-height: 58px;
@@ -635,7 +745,8 @@
       background: rgba(255, 255, 255, 0.96);
     }
 
-    .history-panel {
+    .history-panel,
+    .remaining-panel {
       padding: 16px;
     }
 
@@ -694,6 +805,33 @@
       accent-color: var(--accent);
     }
 
+    .volume-control {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      min-height: 43px;
+      padding: 9px 10px;
+      border: 1px solid rgba(64, 104, 94, 0.26);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.66);
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .volume-control input {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .volume-value {
+      min-width: 3.4em;
+      color: var(--muted);
+      font-size: 0.84rem;
+      text-align: right;
+    }
+
     .history-title {
       margin: 0 0 10px;
       color: var(--muted);
@@ -738,6 +876,59 @@
       place-items: center start;
       color: var(--muted);
       font-size: 0.92rem;
+    }
+
+    .remaining-panel {
+      border: 1px solid rgba(64, 104, 94, 0.18);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 16px 44px rgba(21, 43, 37, 0.11);
+      backdrop-filter: blur(16px);
+    }
+
+    .remaining-title {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 900;
+    }
+
+    .remaining-summary {
+      margin: 0 0 10px;
+      color: var(--ink);
+      font-size: 0.94rem;
+      font-weight: 900;
+    }
+
+    .remaining-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      max-height: 168px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .pref-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 8px;
+      border: 1px solid rgba(64, 104, 94, 0.18);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.76);
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .remaining-complete {
+      min-height: 40px;
+      display: grid;
+      place-items: center start;
+      color: var(--accent-dark);
+      font-weight: 900;
     }
 
     .confetti {
@@ -819,6 +1010,10 @@
 
     .screen-flash.active {
       animation: screen-flash 520ms ease-out;
+    }
+
+    .stage.hit-shake {
+      animation: stage-hit-shake 560ms cubic-bezier(0.18, 0.86, 0.28, 1);
     }
 
     @keyframes dart-wobble {
@@ -943,6 +1138,25 @@
       }
     }
 
+    @keyframes stage-hit-shake {
+      0%,
+      100% {
+        transform: translate3d(0, 0, 0);
+      }
+      18% {
+        transform: translate3d(8px, -5px, 0);
+      }
+      36% {
+        transform: translate3d(-7px, 4px, 0);
+      }
+      56% {
+        transform: translate3d(5px, 3px, 0);
+      }
+      78% {
+        transform: translate3d(-3px, -2px, 0);
+      }
+    }
+
     @media (max-width: 880px) {
       .topbar {
         align-items: flex-start;
@@ -973,6 +1187,10 @@
 
       .result-name {
         font-size: 4rem;
+      }
+
+      .remaining-list {
+        max-height: 132px;
       }
     }
 
@@ -1025,6 +1243,25 @@
 
       .result-name {
         font-size: 3.1rem;
+      }
+
+      .result-feature-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .result-card-top,
+      .volume-control {
+        align-items: stretch;
+      }
+
+      .result-card-top {
+        flex-direction: column;
+      }
+
+      .region-badge,
+      .result-round-note {
+        align-self: flex-start;
+        text-align: left;
       }
     }
 
@@ -1120,6 +1357,24 @@
           <p class="result-eyebrow">今回の行き先</p>
           <p class="result-name" id="resultName">未抽選</p>
           <p class="result-detail" id="resultDetail">47都道府県</p>
+          <div class="result-card is-empty" id="resultCard">
+            <div class="result-card-top">
+              <span class="region-badge" id="resultRegion">旅先待ち</span>
+              <span class="result-round-note" id="resultRoundNote">まだ投げていません</span>
+            </div>
+            <div class="result-feature-grid">
+              <span class="feature-pill">
+                <span class="feature-label">名物</span>
+                <span class="feature-value" id="resultFood">---</span>
+              </span>
+              <span class="feature-pill">
+                <span class="feature-label">目的地</span>
+                <span class="feature-value" id="resultSpot">---</span>
+              </span>
+            </div>
+            <p class="mission-box" id="resultMission">旅ミッション待機中</p>
+            <p class="fact-box" id="resultFact">豆知識待機中</p>
+          </div>
           <div class="round-meter" aria-label="抽選進行状況">
             <div class="round-meter-top">
               <span id="roundLabel">1周目</span>
@@ -1140,6 +1395,15 @@
               <input id="soundToggle" type="checkbox" checked>
               <span>効果音</span>
             </label>
+            <label class="sound-toggle">
+              <input id="bgmToggle" type="checkbox">
+              <span>BGM</span>
+            </label>
+            <label class="volume-control">
+              <span>音量</span>
+              <input id="volumeSlider" type="range" min="0" max="100" value="65">
+              <span class="volume-value" id="volumeValue">65%</span>
+            </label>
           </div>
         </section>
 
@@ -1148,6 +1412,12 @@
           <ul class="history-list" id="historyList">
             <li class="empty-history">まだありません</li>
           </ul>
+        </section>
+
+        <section class="remaining-panel">
+          <p class="remaining-title">残りの都道府県</p>
+          <p class="remaining-summary" id="remainingSummary">47件残っています</p>
+          <div class="remaining-list" id="remainingList" aria-live="polite"></div>
         </section>
       </aside>
     </main>
@@ -1204,13 +1474,66 @@
       { name: "沖縄県", region: "沖縄", x: 82.87, y: 89.37 }
     ];
 
+    const prefectureDetails = {
+      "北海道": { food: "海鮮丼", spot: "小樽運河", mission: "市場で一番きらめく海鮮を選ぶ。", fact: "日本の都道府県で最も面積が広く、独自のスケール感を持つ地域です。" },
+      "青森県": { food: "りんご", spot: "奥入瀬渓流", mission: "りんごスイーツをひとつ探す。", fact: "りんごの名産地として知られ、津軽・南部など地域ごとの文化も濃い県です。" },
+      "岩手県": { food: "わんこそば", spot: "中尊寺金色堂", mission: "名物そばで自分の限界に挑む。", fact: "本州で最も面積が広い県で、山・海・平泉文化が大きく広がります。" },
+      "宮城県": { food: "牛たん", spot: "松島", mission: "海辺で一枚だけ最高の写真を撮る。", fact: "松島は日本三景のひとつとして親しまれています。" },
+      "秋田県": { food: "きりたんぽ", spot: "角館", mission: "郷土料理を囲んで旅気分を上げる。", fact: "なまはげなど、冬と祭りの文化が強く残る地域です。" },
+      "山形県": { food: "さくらんぼ", spot: "蔵王温泉", mission: "温泉か果物で季節を味わう。", fact: "果物の産地として知られ、蔵王の樹氷も人気です。" },
+      "福島県": { food: "喜多方ラーメン", spot: "大内宿", mission: "昔の街並みを歩いて一杯食べる。", fact: "会津・中通り・浜通りで風土が大きく変わる県です。" },
+      "茨城県": { food: "あんこう鍋", spot: "筑波山", mission: "山か湖を背景に旅の一枚を残す。", fact: "筑波山と霞ヶ浦があり、研究都市つくばでも知られます。" },
+      "栃木県": { food: "餃子", spot: "日光東照宮", mission: "名物を食べて世界遺産へ向かう。", fact: "日光の社寺は世界文化遺産として登録されています。" },
+      "群馬県": { food: "焼きまんじゅう", spot: "草津温泉", mission: "湯けむりを見ながら深呼吸する。", fact: "草津・伊香保・四万など温泉地が多い内陸県です。" },
+      "埼玉県": { food: "草加せんべい", spot: "川越", mission: "小江戸の街でレトロな看板を探す。", fact: "川越は蔵造りの町並みで小江戸と呼ばれています。" },
+      "千葉県": { food: "落花生", spot: "成田山新勝寺", mission: "海風か参道グルメを楽しむ。", fact: "房総半島を持ち、海沿いの表情が豊かな県です。" },
+      "東京都": { food: "深川めし", spot: "浅草", mission: "下町と高層ビルのギャップを味わう。", fact: "本土部だけでなく伊豆諸島・小笠原諸島も東京都です。" },
+      "神奈川県": { food: "しらす丼", spot: "横浜港", mission: "港町か古都で一日を組み立てる。", fact: "横浜・鎌倉・箱根など、近い距離に違う旅先が詰まっています。" },
+      "新潟県": { food: "へぎそば", spot: "佐渡島", mission: "米どころの一品を必ず味わう。", fact: "信濃川が流れ、日本海側の米どころとして知られます。" },
+      "富山県": { food: "白えび", spot: "立山黒部アルペンルート", mission: "山の絶景か湾の幸を選ぶ。", fact: "富山湾は深く、海の幸が豊かなことで知られます。" },
+      "石川県": { food: "金沢カレー", spot: "兼六園", mission: "金箔か加賀文化に触れる。", fact: "兼六園は日本三名園のひとつとして有名です。" },
+      "福井県": { food: "越前そば", spot: "恐竜博物館", mission: "恐竜か日本海のどちらかに寄り道する。", fact: "恐竜化石の産地として知られ、恐竜博物館も人気です。" },
+      "山梨県": { food: "ほうとう", spot: "河口湖", mission: "富士山が見える場所を探す。", fact: "富士山北麓の湖や果樹園など、自然の眺めが魅力です。" },
+      "長野県": { food: "信州そば", spot: "上高地", mission: "澄んだ空気の場所で深呼吸する。", fact: "標高の高い地域が多く、山岳観光と高原文化が豊かです。" },
+      "岐阜県": { food: "飛騨牛", spot: "白川郷", mission: "合掌造りか古い町並みを歩く。", fact: "白川郷の合掌造り集落は世界文化遺産です。" },
+      "静岡県": { food: "静岡おでん", spot: "三保松原", mission: "お茶か富士山ビューを楽しむ。", fact: "茶どころとして知られ、富士山南麓の景色も楽しめます。" },
+      "愛知県": { food: "味噌カツ", spot: "名古屋城", mission: "名古屋めしを一品制覇する。", fact: "ものづくりと独自の食文化が印象的な中部の中心地です。" },
+      "三重県": { food: "伊勢うどん", spot: "伊勢神宮", mission: "お伊勢参り気分で朝を始める。", fact: "伊勢神宮や熊野古道など、古くからの参詣文化が残ります。" },
+      "滋賀県": { food: "近江牛", spot: "琵琶湖", mission: "湖畔でゆっくり景色を眺める。", fact: "琵琶湖は日本最大の湖として知られています。" },
+      "京都府": { food: "湯豆腐", spot: "嵐山", mission: "寺社か路地で静かな時間を作る。", fact: "古都の文化財が多く、季節ごとの表情が豊かです。" },
+      "大阪府": { food: "たこ焼き", spot: "道頓堀", mission: "粉もんを食べ比べる。", fact: "商いと食文化の街として、にぎやかな都市観光が楽しめます。" },
+      "兵庫県": { food: "明石焼き", spot: "姫路城", mission: "港町か名城のどちらかへ向かう。", fact: "姫路城は白鷺城とも呼ばれ、世界文化遺産です。" },
+      "奈良県": { food: "柿の葉寿司", spot: "東大寺", mission: "歴史のある道をゆっくり歩く。", fact: "奈良時代の都が置かれ、寺社や古墳が多く残ります。" },
+      "和歌山県": { food: "和歌山ラーメン", spot: "熊野古道", mission: "海か山の信仰の道を選ぶ。", fact: "熊野古道は古くからの参詣道として世界遺産に登録されています。" },
+      "鳥取県": { food: "梨", spot: "鳥取砂丘", mission: "砂丘で一番広く見える場所を探す。", fact: "日本海に面し、鳥取砂丘の大きな景観で知られます。" },
+      "島根県": { food: "出雲そば", spot: "出雲大社", mission: "縁結び気分で参道を歩く。", fact: "出雲神話ゆかりの地が多く、神社文化が色濃い県です。" },
+      "岡山県": { food: "きびだんご", spot: "後楽園", mission: "桃太郎モチーフを街で探す。", fact: "後楽園は日本三名園のひとつとして知られます。" },
+      "広島県": { food: "お好み焼き", spot: "宮島", mission: "海上の鳥居か鉄板グルメを楽しむ。", fact: "宮島と原爆ドーム、二つの世界遺産があります。" },
+      "山口県": { food: "ふぐ", spot: "角島大橋", mission: "海の青さが映える場所へ行く。", fact: "本州最西端に位置し、瀬戸内海と日本海の両方に面します。" },
+      "徳島県": { food: "徳島ラーメン", spot: "鳴門の渦潮", mission: "渦潮か阿波おどりの熱気を感じる。", fact: "阿波おどりは全国的に知られる夏の祭りです。" },
+      "香川県": { food: "讃岐うどん", spot: "栗林公園", mission: "うどん店を一軒だけ本気で選ぶ。", fact: "面積が最も小さい県として知られ、うどん文化が濃厚です。" },
+      "愛媛県": { food: "みかん", spot: "道後温泉", mission: "温泉と柑橘で一日を組む。", fact: "道後温泉は古くから親しまれてきた温泉地です。" },
+      "高知県": { food: "かつおのたたき", spot: "桂浜", mission: "海を見ながら豪快な一品を食べる。", fact: "太平洋に大きく面し、坂本龍馬ゆかりの地としても知られます。" },
+      "福岡県": { food: "博多ラーメン", spot: "太宰府天満宮", mission: "屋台か参道グルメを選ぶ。", fact: "九州の玄関口として交通と食のにぎわいがある県です。" },
+      "佐賀県": { food: "シシリアンライス", spot: "有田", mission: "焼き物の町で器を眺める。", fact: "有田焼など、陶磁器文化で知られています。" },
+      "長崎県": { food: "ちゃんぽん", spot: "出島", mission: "異国情緒のある坂道を歩く。", fact: "島の数が多く、港町文化と歴史が重なった県です。" },
+      "熊本県": { food: "馬刺し", spot: "阿蘇", mission: "火山の景色か城下町を選ぶ。", fact: "阿蘇のカルデラ地形は大きなスケールで知られます。" },
+      "大分県": { food: "とり天", spot: "別府温泉", mission: "湯けむりを見つけて温泉気分に浸る。", fact: "別府や由布院など、温泉地の存在感が強い県です。" },
+      "宮崎県": { food: "チキン南蛮", spot: "高千穂峡", mission: "南国らしい景色を一つ探す。", fact: "神話ゆかりの高千穂や海沿いの景勝地で知られます。" },
+      "鹿児島県": { food: "黒豚", spot: "桜島", mission: "火山の迫力を感じる場所へ向かう。", fact: "桜島を望む鹿児島湾の景色が印象的な県です。" },
+      "沖縄県": { food: "沖縄そば", spot: "首里城公園", mission: "海の色が一番きれいに見える場所を探す。", fact: "亜熱帯の島々から成り、独自の文化と自然が魅力です。" }
+    };
+
     const state = {
       spinning: false,
       history: [],
       remaining: [],
       pickedThisRound: new Set(),
       round: 1,
-      soundEnabled: true
+      soundEnabled: true,
+      bgmEnabled: false,
+      volume: 0.65,
+      lastPick: null
     };
 
     const stage = document.querySelector(".stage");
@@ -1222,6 +1545,13 @@
     const statusEl = document.querySelector("#status");
     const resultName = document.querySelector("#resultName");
     const resultDetail = document.querySelector("#resultDetail");
+    const resultCard = document.querySelector("#resultCard");
+    const resultRegion = document.querySelector("#resultRegion");
+    const resultRoundNote = document.querySelector("#resultRoundNote");
+    const resultFood = document.querySelector("#resultFood");
+    const resultSpot = document.querySelector("#resultSpot");
+    const resultMission = document.querySelector("#resultMission");
+    const resultFact = document.querySelector("#resultFact");
     const roundLabel = document.querySelector("#roundLabel");
     const progressText = document.querySelector("#progressText");
     const progressFill = document.querySelector("#progressFill");
@@ -1230,13 +1560,21 @@
     const quickPickButton = document.querySelector("#quickPickButton");
     const clearButton = document.querySelector("#clearButton");
     const soundToggle = document.querySelector("#soundToggle");
+    const bgmToggle = document.querySelector("#bgmToggle");
+    const volumeSlider = document.querySelector("#volumeSlider");
+    const volumeValue = document.querySelector("#volumeValue");
     const historyList = document.querySelector("#historyList");
+    const remainingSummary = document.querySelector("#remainingSummary");
+    const remainingList = document.querySelector("#remainingList");
     const confetti = document.querySelector("#confetti");
     const sparkLayer = document.querySelector("#sparkLayer");
     const screenFlash = document.querySelector("#screenFlash");
     const markerByName = new Map();
+    const storageKey = "dartsTripState:v2";
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let audioContext;
+    let bgmGain;
+    let bgmTimer;
 
     function createMarkers() {
       const fragment = document.createDocumentFragment();
@@ -1252,6 +1590,77 @@
       });
 
       markersLayer.appendChild(fragment);
+    }
+
+    function prefectureByName(name) {
+      return prefectures.find((prefecture) => prefecture.name === name) || null;
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function readSavedState() {
+      try {
+        const raw = window.localStorage.getItem(storageKey);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveState() {
+      try {
+        const data = {
+          version: 2,
+          history: state.history.map((prefecture) => prefecture.name),
+          remaining: state.remaining.map((index) => prefectures[index]?.name).filter(Boolean),
+          pickedThisRound: [...state.pickedThisRound],
+          round: state.round,
+          soundEnabled: state.soundEnabled,
+          bgmEnabled: state.bgmEnabled,
+          volume: state.volume,
+          lastPick: state.lastPick?.name || null
+        };
+        window.localStorage.setItem(storageKey, JSON.stringify(data));
+      } catch {
+        // Storage can be unavailable in private browsing; the app still works without it.
+      }
+    }
+
+    function loadState() {
+      const saved = readSavedState();
+      if (!saved || saved.version !== 2) {
+        refillRemaining();
+        return;
+      }
+
+      const pickedNames = Array.isArray(saved.pickedThisRound)
+        ? saved.pickedThisRound.filter((name) => prefectureByName(name))
+        : [];
+      const remainingNames = Array.isArray(saved.remaining)
+        ? saved.remaining.filter((name) => prefectureByName(name) && !pickedNames.includes(name))
+        : [];
+
+      state.history = Array.isArray(saved.history)
+        ? saved.history.map(prefectureByName).filter(Boolean).slice(0, 120)
+        : [];
+      state.pickedThisRound = new Set(pickedNames);
+      state.remaining = remainingNames.length || pickedNames.length
+        ? remainingNames.map((name) => prefectures.findIndex((prefecture) => prefecture.name === name))
+        : prefectures.map((_, index) => index);
+      state.round = Number.isFinite(saved.round) && saved.round > 0 ? Math.floor(saved.round) : 1;
+      state.soundEnabled = saved.soundEnabled !== false;
+      state.bgmEnabled = saved.bgmEnabled === true;
+      const savedVolume = Number(saved.volume);
+      state.volume = Number.isFinite(savedVolume) ? clamp(savedVolume, 0, 1) : 0.65;
+      state.lastPick = saved.lastPick ? prefectureByName(saved.lastPick) : state.history[0] || null;
+
+      if (!state.remaining.length && state.pickedThisRound.size < prefectures.length) {
+        state.remaining = prefectures
+          .map((prefecture, index) => state.pickedThisRound.has(prefecture.name) ? null : index)
+          .filter((index) => index !== null);
+      }
     }
 
     function randomInteger(limit) {
@@ -1275,6 +1684,8 @@
         marker.classList.remove("collected", "selected", "preview");
       });
       updateProgress();
+      renderRemaining();
+      saveState();
     }
 
     function takeTarget() {
@@ -1305,6 +1716,38 @@
       const marker = markerByName.get(prefecture.name);
       if (marker) {
         marker.classList.add(className);
+      }
+    }
+
+    function clearMapFocus() {
+      mapHolder.classList.remove("map-focused");
+      mapHolder.style.setProperty("--map-scale", "1");
+      mapHolder.style.setProperty("--map-shift-x", "0%");
+      mapHolder.style.setProperty("--map-shift-y", "0%");
+    }
+
+    function focusMap(prefecture) {
+      const scale = window.innerWidth <= 520 ? 1.82 : 1.58;
+      const shiftX = clamp((50 - prefecture.x) * 0.72, -24, 24);
+      const shiftY = clamp((50 - prefecture.y) * 0.72, -28, 28);
+
+      mapHolder.style.setProperty("--map-scale", String(scale));
+      mapHolder.style.setProperty("--map-shift-x", `${shiftX}%`);
+      mapHolder.style.setProperty("--map-shift-y", `${shiftY}%`);
+      mapHolder.classList.add("map-focused");
+    }
+
+    function hitFeedback() {
+      stage.classList.remove("hit-shake");
+      void stage.offsetWidth;
+      stage.classList.add("hit-shake");
+
+      try {
+        if (window.innerWidth <= 760 && navigator.vibrate) {
+          navigator.vibrate([28, 38, 24]);
+        }
+      } catch {
+        // Vibration is optional and depends on the device.
       }
     }
 
@@ -1385,18 +1828,42 @@
         dart.classList.remove("flying");
         stage.classList.remove("throwing");
         burstSparks(target);
+        focusMap(target);
+        hitFeedback();
       }, reducedMotion ? 10 : 930);
     }
 
     function updateResult(prefecture) {
+      const details = prefectureDetails[prefecture.name];
       resultName.textContent = prefecture.name;
       const pickedCount = state.pickedThisRound.size;
       const completed = pickedCount >= prefectures.length;
       resultDetail.textContent = completed
         ? `${prefecture.region}エリア ・ 全国制覇`
         : `${prefecture.region}エリア ・ 残り${state.remaining.length}`;
+      resultCard.classList.remove("is-empty");
+      resultRegion.textContent = `${prefecture.region}エリア`;
+      resultRoundNote.textContent = `${state.round}周目 ${pickedCount}/${prefectures.length}`;
+      resultFood.textContent = details?.food || "ご当地グルメ";
+      resultSpot.textContent = details?.spot || "名所探し";
+      resultMission.textContent = details?.mission || "気になる名所を一つ見つける。";
+      resultFact.textContent = details?.fact || "旅先の歴史や文化をひとつ調べてみたくなる県です。";
       statusEl.textContent = completed ? "47都道府県を制覇" : `${prefecture.name}に決定`;
       playLabel.textContent = completed ? "2周目へ" : "もう一投";
+    }
+
+    function renderEmptyResult() {
+      resultName.textContent = "未抽選";
+      resultDetail.textContent = "47都道府県";
+      resultCard.classList.add("is-empty");
+      resultRegion.textContent = "旅先待ち";
+      resultRoundNote.textContent = "まだ投げていません";
+      resultFood.textContent = "---";
+      resultSpot.textContent = "---";
+      resultMission.textContent = "旅ミッション待機中";
+      resultFact.textContent = "豆知識待機中";
+      statusEl.textContent = "待機中";
+      playLabel.textContent = "プレイ";
     }
 
     function updateProgress() {
@@ -1404,6 +1871,31 @@
       roundLabel.textContent = `${state.round}周目`;
       progressText.textContent = `${pickedCount} / ${prefectures.length}`;
       progressFill.style.setProperty("--progress", `${pickedCount / prefectures.length * 100}%`);
+    }
+
+    function renderRemaining() {
+      remainingList.innerHTML = "";
+      const remainingPrefectures = state.remaining.map((index) => prefectures[index]).filter(Boolean);
+      remainingSummary.textContent = remainingPrefectures.length
+        ? `${remainingPrefectures.length}件残っています`
+        : "全国制覇中";
+
+      if (!remainingPrefectures.length) {
+        const complete = document.createElement("div");
+        complete.className = "remaining-complete";
+        complete.textContent = "47都道府県コンプリート。次の一投から新しい周回です。";
+        remainingList.appendChild(complete);
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      remainingPrefectures.forEach((prefecture) => {
+        const chip = document.createElement("span");
+        chip.className = "pref-chip";
+        chip.textContent = prefecture.name;
+        fragment.appendChild(chip);
+      });
+      remainingList.appendChild(fragment);
     }
 
     function renderHistory() {
@@ -1426,6 +1918,20 @@
         item.append(name, meta);
         historyList.appendChild(item);
       });
+    }
+
+    function renderSavedMarkers() {
+      markerByName.forEach((marker, name) => {
+        marker.classList.toggle("collected", state.pickedThisRound.has(name));
+        marker.classList.remove("selected", "preview");
+      });
+
+      if (state.lastPick) {
+        markerByName.get(state.lastPick.name)?.classList.add("selected");
+        focusMap(state.lastPick);
+      } else {
+        clearMapFocus();
+      }
     }
 
     function celebrate(target) {
@@ -1481,11 +1987,7 @@
       sparkLayer.classList.add("active");
     }
 
-    function getAudioContext() {
-      if (!state.soundEnabled) {
-        return null;
-      }
-
+    function getSharedAudioContext() {
       const AudioCtor = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtor) {
         return null;
@@ -1502,6 +2004,13 @@
       }
     }
 
+    function getAudioContext() {
+      if (!state.soundEnabled || state.volume <= 0) {
+        return null;
+      }
+      return getSharedAudioContext();
+    }
+
     function playTone({ start = 0, duration = 0.18, from = 440, to = 440, type = "sine", gain = 0.08 }) {
       const context = getAudioContext();
       if (!context) {
@@ -1516,7 +2025,7 @@
       oscillator.frequency.setValueAtTime(from, now);
       oscillator.frequency.exponentialRampToValueAtTime(Math.max(20, to), now + duration);
       volume.gain.setValueAtTime(0.0001, now);
-      volume.gain.exponentialRampToValueAtTime(gain, now + 0.018);
+      volume.gain.exponentialRampToValueAtTime(gain * state.volume, now + 0.018);
       volume.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       oscillator.connect(volume).connect(context.destination);
       oscillator.start(now);
@@ -1543,12 +2052,112 @@
 
       filter.type = "bandpass";
       filter.frequency.setValueAtTime(frequency, now);
-      volume.gain.setValueAtTime(gain, now);
+      volume.gain.setValueAtTime(gain * state.volume, now);
       volume.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       source.buffer = buffer;
       source.connect(filter).connect(volume).connect(context.destination);
       source.start(now);
       source.stop(now + duration);
+    }
+
+    function ensureBgmBus() {
+      const context = getSharedAudioContext();
+      if (!context) {
+        return null;
+      }
+
+      if (!bgmGain) {
+        bgmGain = context.createGain();
+        bgmGain.gain.value = 0.0001;
+        bgmGain.connect(context.destination);
+      }
+
+      updateBgmVolume();
+      return context;
+    }
+
+    function updateBgmVolume() {
+      if (!bgmGain || !audioContext) {
+        return;
+      }
+
+      const targetGain = state.bgmEnabled ? state.volume * 0.38 : 0.0001;
+      bgmGain.gain.setTargetAtTime(Math.max(0.0001, targetGain), audioContext.currentTime, 0.08);
+    }
+
+    function playBgmTone({ start = 0, duration = 0.32, frequency = 440, type = "triangle", gain = 0.035 }) {
+      const context = ensureBgmBus();
+      if (!context || !state.bgmEnabled || state.volume <= 0) {
+        return;
+      }
+
+      const oscillator = context.createOscillator();
+      const envelope = context.createGain();
+      const now = context.currentTime + start;
+
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, now);
+      envelope.gain.setValueAtTime(0.0001, now);
+      envelope.gain.exponentialRampToValueAtTime(gain, now + 0.025);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      oscillator.connect(envelope).connect(bgmGain);
+      oscillator.start(now);
+      oscillator.stop(now + duration + 0.04);
+    }
+
+    function scheduleBgmLoop() {
+      const melody = [392, 493.88, 587.33, 659.25, 587.33, 493.88, 440, 523.25];
+      const bass = [196, 196, 220, 246.94];
+
+      melody.forEach((frequency, index) => {
+        playBgmTone({
+          start: index * 0.28,
+          duration: index % 4 === 3 ? 0.46 : 0.24,
+          frequency,
+          type: index % 2 ? "sine" : "triangle",
+          gain: 0.026
+        });
+      });
+
+      bass.forEach((frequency, index) => {
+        playBgmTone({
+          start: index * 0.56,
+          duration: 0.5,
+          frequency,
+          type: "sine",
+          gain: 0.018
+        });
+      });
+    }
+
+    function startBgm() {
+      if (!state.bgmEnabled || bgmTimer) {
+        updateBgmVolume();
+        return;
+      }
+
+      if (!ensureBgmBus()) {
+        return;
+      }
+
+      scheduleBgmLoop();
+      bgmTimer = window.setInterval(scheduleBgmLoop, 2240);
+    }
+
+    function stopBgm() {
+      if (bgmTimer) {
+        window.clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+      updateBgmVolume();
+    }
+
+    function syncAudioControls() {
+      soundToggle.checked = state.soundEnabled;
+      bgmToggle.checked = state.bgmEnabled;
+      volumeSlider.value = Math.round(state.volume * 100);
+      volumeValue.textContent = `${Math.round(state.volume * 100)}%`;
+      updateBgmVolume();
     }
 
     function playLaunchSound() {
@@ -1567,18 +2176,21 @@
 
     function finishPick(target) {
       state.pickedThisRound.add(target.name);
+      state.lastPick = target;
       highlight(target, "selected");
       markerByName.get(target.name)?.classList.add("collected");
       updateProgress();
       updateResult(target);
       state.history.unshift(target);
-      state.history = state.history.slice(0, 8);
+      state.history = state.history.slice(0, 120);
       renderHistory();
+      renderRemaining();
       celebrate(target);
       playHitSound();
       playButton.disabled = false;
       quickPickButton.disabled = false;
       state.spinning = false;
+      saveState();
     }
 
     function play({ instant = false } = {}) {
@@ -1590,6 +2202,10 @@
       const previewCount = instant || reducedMotion ? 0 : 18;
       let currentPreview = 0;
       state.spinning = true;
+      clearMapFocus();
+      if (state.bgmEnabled) {
+        startBgm();
+      }
       playButton.disabled = true;
       quickPickButton.disabled = true;
       statusEl.textContent = instant ? "即決中" : "投てき中";
@@ -1616,6 +2232,7 @@
     function reset() {
       state.history = [];
       state.round = 1;
+      state.lastPick = null;
       state.pickedThisRound.clear();
       refillRemaining();
       state.spinning = false;
@@ -1623,6 +2240,7 @@
       quickPickButton.disabled = false;
       clearMarkerState();
       markerByName.forEach((marker) => marker.classList.remove("collected"));
+      clearMapFocus();
       dart.classList.remove("visible", "flying");
       trail.classList.remove("active");
       impact.classList.remove("hit");
@@ -1631,25 +2249,52 @@
       sparkLayer.classList.remove("active");
       sparkLayer.innerHTML = "";
       screenFlash.classList.remove("active");
-      resultName.textContent = "未抽選";
-      resultDetail.textContent = "47都道府県";
-      statusEl.textContent = "待機中";
-      playLabel.textContent = "プレイ";
+      renderEmptyResult();
       updateProgress();
       renderHistory();
+      renderRemaining();
+      saveState();
     }
 
-    refillRemaining();
     createMarkers();
+    loadState();
+    renderSavedMarkers();
     updateProgress();
+    if (state.lastPick) {
+      updateResult(state.lastPick);
+    } else {
+      renderEmptyResult();
+    }
     renderHistory();
+    renderRemaining();
+    syncAudioControls();
 
     playButton.addEventListener("click", () => play());
     quickPickButton.addEventListener("click", () => play({ instant: true }));
     clearButton.addEventListener("click", reset);
     soundToggle.addEventListener("change", () => {
       state.soundEnabled = soundToggle.checked;
+      saveState();
     });
+    bgmToggle.addEventListener("change", () => {
+      state.bgmEnabled = bgmToggle.checked;
+      if (state.bgmEnabled) {
+        startBgm();
+      } else {
+        stopBgm();
+      }
+      saveState();
+    });
+    volumeSlider.addEventListener("input", () => {
+      state.volume = clamp(Number(volumeSlider.value) / 100, 0, 1);
+      volumeValue.textContent = `${Math.round(state.volume * 100)}%`;
+      updateBgmVolume();
+      saveState();
+    });
+
+    if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
   </script>
 </body>
 </html>

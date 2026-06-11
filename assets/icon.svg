@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ダーツの旅ルーレット">
+  <defs>
+    <linearGradient id="bg" x1="96" y1="48" x2="420" y2="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#caedf1"/>
+      <stop offset="0.48" stop-color="#f7f8f4"/>
+      <stop offset="1" stop-color="#ffe8a4"/>
+    </linearGradient>
+    <linearGradient id="dart" x1="118" y1="344" x2="408" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#35261e"/>
+      <stop offset="0.32" stop-color="#d2a852"/>
+      <stop offset="0.58" stop-color="#fff0b8"/>
+      <stop offset="1" stop-color="#c62535"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="182" fill="#ffffff" opacity="0.72"/>
+  <circle cx="256" cy="256" r="148" fill="none" stroke="#315f55" stroke-width="18" opacity="0.88"/>
+  <circle cx="256" cy="256" r="82" fill="none" stroke="#f1b94d" stroke-width="22"/>
+  <circle cx="256" cy="256" r="34" fill="#df4f3f" stroke="#ffffff" stroke-width="12"/>
+  <path d="M134 350 350 134" fill="none" stroke="#1f1715" stroke-width="34" stroke-linecap="round"/>
+  <path d="M144 340 360 124" fill="none" stroke="url(#dart)" stroke-width="22" stroke-linecap="round"/>
+  <path d="M350 106h62l-18 60z" fill="#f8fbfc" stroke="#1f1715" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M112 364 62 448l86-48z" fill="#c62535" stroke="#1f1715" stroke-width="12" stroke-linejoin="round"/>
+  <circle cx="256" cy="256" r="14" fill="#ffe8a4"/>
+</svg>
