@@ -1,4 +1,4 @@
-const CACHE_NAME = "darts-trip-v3";
+const CACHE_NAME = "darts-trip-v5";
 const ASSETS = [
   "./",
   "./index.html",
